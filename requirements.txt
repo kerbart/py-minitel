@@ -1,0 +1,12 @@
+# PyMinitel v2.0 - Core Requirements
+#
+# Core dependency for serial communication with Minitel terminals
+pyserial>=3.5
+
+# Optional: Image conversion support
+# Uncomment to enable image_minitel.py functionality
+# Pillow>=8.0.0
+
+# Optional: API integration support
+# Uncomment to enable minitel.kerliane.eu API integration (example_9)
+requests>=2.28.0
