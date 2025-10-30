@@ -1,82 +1,90 @@
-# PyMinitel v2.0 - Modernized Python 3 Edition
+# PyMinitel v2.0 - AI-Powered Minitel Terminal
 
-A fully translated and modernized Python 3 version of PyMinitel, a library for controlling vintage French Minitel terminals via serial connection.
+A modern Python 3 library for controlling vintage French Minitel terminals via serial connection, featuring AI-powered interactive interface and clean modular architecture.
 
-## ✨ What's New
+> **Largely inspired by** [Zigazou/PyMinitel](https://github.com/Zigazou/PyMinitel) - A huge thanks to the original project that made this possible!
 
-- **100% French → English Translation** - All method names, variables, and documentation translated
-- **Python 3 Native** - Modernized codebase optimized for Python 3.6+
-- **Clean Naming** - Files use snake_case convention (minitel.py, text_field.py, etc.)
-- **Full Documentation** - Comprehensive docstrings and examples
-- **UI Framework** - Interactive widgets (TextField, Menu, Label, Container)
-- **Entry Points** - Ready-to-run examples via main.py
+## ✨ Features
 
-## ⚠️ CRITICAL: Initialization Sequence Required
-
-**If your Minitel screen shows garbled/corrupted text**, you are likely **skipping the initialization sequence**.
-
-**Every Minitel program MUST:**
-1. Call `detect_speed()` - Auto-detect baud rate (9600, 4800, 1200, or 300 bps)
-2. Call `identify()` - Query device capabilities
-3. Call `set_echo(False)` - **CRITICAL!** Disable keyboard echo
-4. Call `set_mode('VIDEOTEX')` - Ensure correct operating mode
-
-See **[INITIALIZATION_GUIDE.md](INITIALIZATION_GUIDE.md)** for detailed explanation and troubleshooting.
+- 🤖 **AI-Powered Interface** - Minitia: Interactive AI assistant for your Minitel
+- 🎨 **Rich UI Framework** - TextField, Menu, Label, Container widgets
+- 🖼️  **Image Support** - Convert PIL/Pillow images to Minitel semi-graphics
+- 📡 **Serial Communication** - Threaded I/O for asynchronous operations
+- 🎭 **Terminal Emulator** - Test without hardware using built-in emulator
+- ⚡ **Multi-Speed** - Auto-detection and support for 300-9600 bps
+- 🎯 **Color Formatting** - Tag-based color system `{fg:red bg:blue|text}`
+- 🐍 **Modern Python 3** - Clean, documented, with type hints
 
 ## 🚀 Quick Start
 
-### Without Hardware (Demo Mode)
+### Installation
 
 ```bash
-# See what the migration includes
-python3 demo.py
-```
+# Clone the repository
+git clone <your-repo-url>
+cd py-minitel
 
-Output shows:
-- ✓ All modules import successfully
-- ✓ Constants and colors defined
-- ✓ Sequence class functional
-- ✓ Translation mapping examples
+# Create virtual environment (recommended)
+python3 -m venv venv
+source venv/bin/activate
 
-### With Minitel Hardware
-
-```bash
 # Install dependencies
-pip install pyserial pillow
-
-# Run interactive examples
-python3 main.py
+pip install -r requirements.txt
 ```
 
-Then choose from:
-1. Hello World - Basic text display
-2. Colors Demo - Color capabilities
-3. Text Input - Interactive text field
-4. Menu Selection - Menu widget
-5. Terminal Capabilities - Query device
-6. Image Conversion - PIL image to Minitel
-7. Run All Examples
+### Running Minitia (AI-Powered Interface)
+
+```bash
+# With convenience script (auto-activates venv)
+./run_minitia.sh /dev/ttyUSB0 --speed 4800
+
+# Or manually
+source venv/bin/activate
+python minitia.py /dev/ttyUSB0 --speed 4800
+
+# With splash screen
+./run_minitia.sh /dev/serial0 --splash-screen
+```
+
+### Testing Without Hardware
+
+Use the built-in terminal emulator:
+
+```bash
+# Terminal 1: Start the emulator
+./run_emulator.sh 4800
+
+# Terminal 2: Run Minitia
+./run_minitia.sh /tmp/vminitel_pair2 --speed 4800
+```
 
 ## 📦 Project Structure
 
 ```
-py-minitel-v2/
-├── README.md                 # This file
-├── MIGRATION_SUMMARY.md      # Detailed translation guide
-├── demo.py                   # Runnable demo (no hardware needed)
-├── main.py                   # Interactive examples
+py-minitel/
+├── minitia.py              # AI-powered Minitel interface (main entry point)
+├── run_minitia.sh          # Convenience launcher (auto-activates venv)
+├── run_emulator.sh         # Terminal emulator launcher
+├── minitel_emulator.py     # Software Minitel emulator
 │
-├── constants.py              # Protocol constants (100+ entries)
-├── sequence.py               # Character encoding & sequences
-├── minitel.py                # Core Minitel controller
-├── image_minitel.py          # PIL image to Minitel conversion
+├── minitel/                # Core library package
+│   ├── minitel.py          # Serial controller (threaded I/O)
+│   ├── sequence.py         # Character encoding (Unicode ↔ Minitel)
+│   ├── constants.py        # Protocol constants (100+ entries)
+│   ├── image_minitel.py    # PIL image → Minitel conversion
+│   ├── minitel_formatter.py # Color tag parser
+│   ├── api_response_handler.py # API integration
+│   ├── smart_wrapper.py    # Text wrapping
+│   └── ui/                 # UI widget framework
+│       ├── base.py         # UIElement base class
+│       ├── text_field.py   # Text input with editing
+│       ├── menu.py         # Keyboard-navigable menu
+│       ├── label.py        # Static text display
+│       └── container.py    # Multi-element container
 │
-└── ui/                       # UI Framework
-    ├── base.py               # Base UIElement class
-    ├── text_field.py         # Text input widget
-    ├── menu.py               # Menu selection widget
-    ├── label.py              # Static text label
-    └── container.py          # Multi-element container
+├── assets/                 # Images and resources
+├── requirements.txt        # Python dependencies
+└── README.md              # This file
 ```
 
 ## 💻 Usage Examples
@@ -89,272 +97,254 @@ from minitel import Minitel
 # Create connection
 minitel = Minitel('/dev/serial0')
 
-# Auto-detect speed
-minitel.detect_speed()
-
-# Identify terminal
-minitel.identify()
-print(f"Device: {minitel.capabilities['name']}")
-
-# Send text
-minitel.send('Hello Minitel!')
-
-# Use colors
-minitel.color(character='white', background='blue')
-
-# Position cursor
-minitel.set_position(10, 5)
-
-# Clear screen
+# REQUIRED: Initialization sequence
+minitel.detect_speed()           # Auto-detect baud rate
+minitel.identify()                # Query device capabilities
+minitel.set_mode('VIDEOTEX')     # Set standard mode
+minitel.configure_keyboard(extended=True, cursor=False, lowercase=True)
+minitel.set_echo(False)          # CRITICAL: Disable keyboard echo
 minitel.clear()
+minitel.set_cursor_visible(False)
+
+# Now you can use the Minitel
+minitel.send('Hello Minitel!')
+minitel.color(character='white', background='blue')
+minitel.set_position(10, 5)
+minitel.send('Colored text!')
 
 # Cleanup
 minitel.close()
 ```
 
-### Text Input Widget
+### Interactive UI
 
 ```python
 from minitel import Minitel
-from ui import Container, TextField, Label
+from minitel.ui import Container, TextField, Label
 
-minitel = Minitel()
+minitel = Minitel('/dev/serial0')
+# ... initialization sequence ...
 
 # Create UI
 container = Container(minitel)
 container.add_element(Label(minitel, 1, 1, 30, "Enter your name:"))
 container.add_element(TextField(minitel, 1, 3, 20, color='cyan'))
 
-# Run
+# Run (handles keyboard input and display)
 container.run()
-```
-
-### Menu Selection
-
-```python
-from ui import Menu
-
-menu = Menu(minitel, 2, 4, 30, [
-    'Option 1',
-    'Option 2',
-    '-',  # Separator
-    'Option 3'
-])
-
-menu.display()
-menu.run()
 ```
 
 ### Image Display
 
 ```python
-from image_minitel import ImageMinitel
+from minitel import Minitel, ImageMinitel
 from PIL import Image
 
-# Load and resize image
+minitel = Minitel('/dev/serial0')
+# ... initialization sequence ...
+
+# Load and convert image
 img = Image.open('photo.jpg')
 img.thumbnail((80, 72))  # Max Minitel resolution
 
-# Convert to Minitel semi-graphics
 converter = ImageMinitel(minitel)
 converter.import_image(img)
 converter.send(1, 1)  # Display at position (1,1)
 ```
 
-## 🔄 Translation Reference
+### Color Formatting with Tags
 
-### Common Methods
+```python
+from minitel import Minitel, MinitelFormatter
 
-| Original | Modern |
-|----------|--------|
-| `affiche()` | `display()` |
-| `efface()` | `clear()` |
-| `gere_touche(seq)` | `handle_key(seq)` |
-| `envoyer(data)` | `send(data)` |
-| `recevoir()` | `receive()` |
-| `couleur()` | `color()` |
-| `position(x, y)` | `set_position(x, y)` |
-| `taille(w, h)` | `set_size(w, h)` |
-| `ajoute(val)` | `add(val)` |
+minitel = Minitel('/dev/serial0')
+# ... initialization sequence ...
 
-### Common Properties
+formatter = MinitelFormatter()
+formatted = formatter.format_text(
+    "Welcome to {fg:red bg:white|Minitel}! "
+    "This is {fg:green|colored} text."
+)
+minitel.send(formatted)
+```
 
-| Original | Modern |
-|----------|--------|
-| `largeur` | `width` |
-| `hauteur` | `height` |
-| `couleur` | `color` |
-| `vitesse` | `speed` |
-| `longueur` | `length` |
-| `valeurs` | `values` |
+## ⚠️ CRITICAL: Initialization Sequence
 
-See **MIGRATION_SUMMARY.md** for complete translation guide.
+**If your Minitel screen shows garbled/corrupted text**, you skipped the initialization!
 
-## 📋 Features
+**Every Minitel program MUST follow this sequence:**
 
-### Core Minitel Module
-- Serial communication with proper threading
-- Speed auto-detection (300, 1200, 4800, 9600 bps)
-- Device identification and capability detection
-- Text display with colors and effects
-- Cursor control and screen management
-- Keyboard input with sequence handling
-- Custom character definition
+1. `detect_speed()` - Auto-detect baud rate (9600, 4800, 1200, or 300 bps)
+2. `identify()` - Query device capabilities
+3. `set_mode('VIDEOTEX')` - Set standard operating mode
+4. `configure_keyboard()` - Configure keyboard behavior
+5. **`set_echo(False)`** - **CRITICAL!** Disable keyboard echo
+6. `clear()` - Clear screen
+7. `set_cursor_visible(False)` - Hide cursor
 
-### Sequence Encoding
-- Unicode to Minitel character conversion
-- Support for VIDEOTEX, MIXED, and TELEINFORMATIQUE modes
-- Accent support (é, è, ç, ñ, etc.)
-- Escape sequence generation
-- Character canonicalization
+**Why `set_echo(False)` is critical**: By default, the Minitel echoes keystrokes to the screen. Without disabling this, you lose control of the display and get duplicate characters.
 
-### Image Conversion
-- PIL/Pillow image support
-- Automatic resizing to 80×72 pixels
-- Color quantization to 2-color blocks
-- Dithering for better image quality
-- Semi-graphic mode encoding
-- Output optimization with repeat codes
+See `CLAUDE.md` for detailed explanation.
 
-### UI Framework
-- **UIElement** - Base class for all components
-- **TextField** - Text input with cursor, editing, accents
-- **Menu** - Selectable list with keyboard navigation
-- **Label** - Static text display
-- **Container** - Manages multiple components with focus
+## 🎯 Hardware Setup
+
+### Requirements
+
+1. **Minitel Terminal** - Any French Minitel (1, 1B, 2, etc.)
+2. **Serial Connection**:
+   - USB-to-Serial adapter (FTDI, PL2303, CH340, etc.)
+   - Or DIN to DB9 adapter + USB-Serial converter
+3. **Serial Port**:
+   - Linux: `/dev/ttyUSB0`, `/dev/serial0`
+   - macOS: `/dev/tty.usbserial-*`
+   - Windows: `COM3`, `COM4`, etc.
+
+### Serial Configuration
+
+- **Baud Rate**: 300, 1200, 4800, or 9600 bps (auto-detected)
+- **Data Bits**: 7
+- **Parity**: Even
+- **Stop Bits**: 1
+
+### Permissions (Linux)
+
+```bash
+# Add user to dialout group
+sudo usermod -a -G dialout $USER
+
+# Or set permissions on device
+sudo chmod 666 /dev/ttyUSB0
+```
+
+## 🎭 Minitel Emulator
+
+Test your applications without physical hardware using the built-in emulator:
+
+```bash
+# Terminal 1: Start emulator (creates virtual serial ports with socat)
+./run_emulator.sh 4800
+
+# Terminal 2: Run your application
+./run_minitia.sh /tmp/vminitel_pair2 --speed 4800
+```
+
+The emulator displays a 40×24 character Minitel screen in your terminal with color support.
+
+**Requirements**: `socat` for virtual serial ports
+- macOS: `brew install socat`
+- Linux: `apt-get install socat` or `yum install socat`
+
+## 📋 Minitia - AI-Powered Interface
+
+Minitia is the main application that provides an AI-powered interactive interface for Minitel terminals:
+
+**Features**:
+- 🤖 Natural language queries sent to AI backend
+- 🎨 Color-formatted responses with tag support
+- 🖼️  Splash screen with logo
+- 📅 French date display
+- ⌨️  Interactive text input
+- 🔄 Automatic failover to backup API
+
+**Usage**:
+```bash
+./run_minitia.sh /dev/ttyUSB0 --speed 4800 --splash-screen
+```
+
+**How it works**:
+1. Displays welcome banner with current date
+2. Prompts user for question via TextField widget
+3. Shows animated "searching" indicator
+4. Sends query to AI API
+5. Displays formatted response with colors
+6. Allows multiple queries in one session
+
+## 🔧 Development
+
+### Module Structure
+
+The project uses a clean modular architecture:
+
+```python
+# Import from minitel package
+from minitel import Minitel, ImageMinitel, MinitelFormatter
+from minitel.ui import TextField, Menu, Container, Label
+```
+
+**Core modules**:
+- `minitel/minitel.py` - Serial communication, threading, device control
+- `minitel/sequence.py` - Unicode ↔ Minitel character encoding
+- `minitel/constants.py` - 100+ protocol constants and color codes
+
+**UI Framework**:
+- `minitel/ui/base.py` - UIElement abstract base class
+- `minitel/ui/text_field.py` - Text input with cursor and editing
+- `minitel/ui/menu.py` - Keyboard-navigable selection menu
+- `minitel/ui/label.py` - Static text label
+- `minitel/ui/container.py` - Multi-element focus manager
+
+**Integration**:
+- `minitel/minitel_formatter.py` - Parse `{fg:color bg:color|text}` tags
+- `minitel/api_response_handler.py` - Process API responses
+- `minitel/smart_wrapper.py` - Smart text wrapping (doesn't break tags)
+
+### Running Tests
+
+```bash
+# Activate virtual environment
+source venv/bin/activate
+
+# Test imports
+python -c "from minitel import Minitel; print('✓ Imports OK')"
+
+# Test with emulator
+./run_emulator.sh 4800          # Terminal 1
+./run_minitia.sh /tmp/vminitel_pair2 --speed 4800  # Terminal 2
+```
 
 ## 🐍 Python 3 Features
 
 - Native f-string formatting
-- Modern `asyncio`-compatible queue.Queue
-- Updated threading with `daemon=True` parameter
-- Proper bytes/string handling
+- Modern `queue.Queue` for threading
+- `daemon=True` threading parameter
+- Proper bytes/str separation
 - Type hints in docstrings
-- Comprehensive assertions for validation
-- Clean exception handling
+- Comprehensive assertions
 
 ## 📚 Documentation
 
-1. **This README** - Quick start and usage guide
-2. **MIGRATION_SUMMARY.md** - Detailed translation mappings and statistics
-3. **demo.py** - Working example code (no hardware needed)
-4. **Code Docstrings** - Every class and method documented
-5. **main.py** - Seven complete example applications
+- **README.md** (this file) - Quick start and usage guide
+- **CLAUDE.md** - Detailed architecture and development guide
+- **Docstrings** - Every class and method fully documented
+- **Example code** - `minitia.py` as complete working example
 
-## 🔧 Requirements
+## 🤝 Credits & Inspiration
 
-### Minimum
-- Python 3.6+
-- PySerial (for actual Minitel communication)
+This project is **largely inspired by** [Zigazou/PyMinitel](https://github.com/Zigazou/PyMinitel), which provided the foundation and inspiration for this modernized version. Many thanks to the original author!
 
-### Optional
-- Pillow/PIL (for image conversion)
-
-## 🛠️ Installation
-
-### Development
-```bash
-# Navigate to module directory
-cd py-minitel-v2
-
-# Test imports
-python3 demo.py
-
-# Run with hardware
-python3 main.py
-```
-
-### As a Library
-```bash
-# Add to your project
-cp -r py-minitel-v2 /path/to/your/project/
-
-# Import in your code
-from py_minitel_v2 import Minitel
-from py_minitel_v2.ui import Container, TextField
-```
-
-## ✅ Verification
-
-Run the demo script to verify everything works:
-
-```bash
-python3 demo.py
-```
-
-Expected output:
-- ✓ Test 1: Module imports
-- ✓ Test 2: Constants defined
-- ✓ Test 3: Sequence class
-- ✓ Test 4: Method names
-- ✓ Test 5: Translations
-- ✓ Test 6: File naming
-- ✓ Test 7: Statistics
-
-## 🎯 Hardware Setup
-
-To use with a real Minitel:
-
-1. **Minitel Terminal** - Physical or emulated
-2. **Serial Connection**:
-   - TTL USB cable (recommended, e.g., PL2303)
-   - RS232 cable (older method)
-3. **Serial Port** - `/dev/serial0` or `/dev/ttyUSB0`
-4. **Permissions** - Add user to `dialout` group:
-   ```bash
-   sudo usermod -a -G dialout $USER
-   ```
-
-## 📖 Additional Resources
-
-- **Original PyMinitel** - https://github.com/eosterberg/minitel (Python 2)
-- **Minitel Documentation** - https://fr.wikipedia.org/wiki/Minitel
-- **Videotex Standard** - https://en.wikipedia.org/wiki/Videotex
+**What's different in v2.0:**
+- Complete rewrite for Python 3 with modern practices
+- AI-powered interactive interface (Minitia)
+- Modular package architecture (`minitel/` package)
+- Terminal emulator for hardware-free testing
+- Tag-based color formatting system
+- Enhanced UI framework with focus management
+- Comprehensive documentation
 
 ## 📝 License
 
 See COPYING file in repository
 
-## 🔄 Migration Status
+## 📖 Additional Resources
 
-✅ **Complete** - 100% of code migrated and tested
-
-- Code translation: 100%
-- File renaming: 100%
-- Python 3 compatibility: 100%
-- Documentation: 100%
-- Examples: 7 included
-
-## 🤝 Contributing
-
-To improve this project:
-
-1. Fix bugs in the code
-2. Add more UI widgets
-3. Improve documentation
-4. Add more example applications
-5. Optimize performance
-
-## ❓ FAQ
-
-**Q: Do I need a real Minitel?**
-A: No! Try `demo.py` first. Main features require PySerial, but demo works without hardware.
-
-**Q: What Python versions are supported?**
-A: Python 3.6+. Python 2 is not supported.
-
-**Q: Can I use the old French method names?**
-A: No. The migration is complete to English. Consider using the original `/minitel/` directory if you need French names.
-
-**Q: How do I connect my Minitel?**
-A: See "Hardware Setup" section above.
-
-**Q: Can I convert my Python 2 code?**
-A: Yes, replace method names using the translation table in MIGRATION_SUMMARY.md.
+- **Original PyMinitel** - https://github.com/Zigazou/PyMinitel
+- **Minitel History** - https://fr.wikipedia.org/wiki/Minitel
+- **Videotex Standard** - https://en.wikipedia.org/wiki/Videotex
+- **Minitel Hacking** - https://www.minitel.org/
 
 ---
 
-**Last Updated**: October 2025
 **Status**: ✅ Production Ready
 **Python**: 3.6+
 **Encoding**: UTF-8
+**Last Updated**: October 2025
