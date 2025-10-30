@@ -10,7 +10,6 @@ A modern Python 3 library for controlling vintage French Minitel terminals via s
 - 🎨 **Rich UI Framework** - TextField, Menu, Label, Container widgets
 - 🖼️  **Image Support** - Convert PIL/Pillow images to Minitel semi-graphics
 - 📡 **Serial Communication** - Threaded I/O for asynchronous operations
-- 🎭 **Terminal Emulator** - Test without hardware using built-in emulator
 - ⚡ **Multi-Speed** - Auto-detection and support for 300-9600 bps
 - 🎯 **Color Formatting** - Tag-based color system `{fg:red bg:blue|text}`
 - 🐍 **Modern Python 3** - Clean, documented, with type hints
@@ -35,27 +34,17 @@ pip install -r requirements.txt
 ### Running Minitia (AI-Powered Interface)
 
 ```bash
-# With convenience script (auto-activates venv)
-./run_minitia.sh /dev/ttyUSB0 --speed 4800
-
-# Or manually
+# Activate virtual environment
 source venv/bin/activate
+
+# Run Minitia
 python minitia.py /dev/ttyUSB0 --speed 4800
 
 # With splash screen
-./run_minitia.sh /dev/serial0 --splash-screen
-```
+python minitia.py /dev/serial0 --splash-screen
 
-### Testing Without Hardware
-
-Use the built-in terminal emulator:
-
-```bash
-# Terminal 1: Start the emulator
-./run_emulator.sh 4800
-
-# Terminal 2: Run Minitia
-./run_minitia.sh /tmp/vminitel_pair2 --speed 4800
+# Auto-detect speed
+python minitia.py /dev/serial0
 ```
 
 ## 📦 Project Structure
@@ -63,10 +52,6 @@ Use the built-in terminal emulator:
 ```
 py-minitel/
 ├── minitia.py              # AI-powered Minitel interface (main entry point)
-├── run_minitia.sh          # Convenience launcher (auto-activates venv)
-├── run_emulator.sh         # Terminal emulator launcher
-├── minitel_emulator.py     # Software Minitel emulator
-│
 ├── minitel/                # Core library package
 │   ├── minitel.py          # Serial controller (threaded I/O)
 │   ├── sequence.py         # Character encoding (Unicode ↔ Minitel)
@@ -216,24 +201,6 @@ sudo usermod -a -G dialout $USER
 sudo chmod 666 /dev/ttyUSB0
 ```
 
-## 🎭 Minitel Emulator
-
-Test your applications without physical hardware using the built-in emulator:
-
-```bash
-# Terminal 1: Start emulator (creates virtual serial ports with socat)
-./run_emulator.sh 4800
-
-# Terminal 2: Run your application
-./run_minitia.sh /tmp/vminitel_pair2 --speed 4800
-```
-
-The emulator displays a 40×24 character Minitel screen in your terminal with color support.
-
-**Requirements**: `socat` for virtual serial ports
-- macOS: `brew install socat`
-- Linux: `apt-get install socat` or `yum install socat`
-
 ## 📋 Minitia - AI-Powered Interface
 
 Minitia is the main application that provides an AI-powered interactive interface for Minitel terminals:
@@ -248,7 +215,7 @@ Minitia is the main application that provides an AI-powered interactive interfac
 
 **Usage**:
 ```bash
-./run_minitia.sh /dev/ttyUSB0 --speed 4800 --splash-screen
+python minitia.py /dev/ttyUSB0 --speed 4800 --splash-screen
 ```
 
 **How it works**:
@@ -296,10 +263,6 @@ source venv/bin/activate
 
 # Test imports
 python -c "from minitel import Minitel; print('✓ Imports OK')"
-
-# Test with emulator
-./run_emulator.sh 4800          # Terminal 1
-./run_minitia.sh /tmp/vminitel_pair2 --speed 4800  # Terminal 2
 ```
 
 ## 🐍 Python 3 Features
@@ -326,7 +289,6 @@ This project is **largely inspired by** [Zigazou/PyMinitel](https://github.com/Z
 - Complete rewrite for Python 3 with modern practices
 - AI-powered interactive interface (Minitia)
 - Modular package architecture (`minitel/` package)
-- Terminal emulator for hardware-free testing
 - Tag-based color formatting system
 - Enhanced UI framework with focus management
 - Comprehensive documentation
